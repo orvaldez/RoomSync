@@ -45,7 +45,7 @@ Every version is a GitHub release whose notes match its section below.
   `deploy` job deploys that exact commit to Render, the API and then the client.
   It waits for `/api/health` to report the new commit (its new `commit` field)
   and fails visibly if it never does. Each deploy is a GitHub deployment to
-  `production` (#118, #PRNUM).
+  `production` (#118, #142).
 - RoomSync is live at https://roomsync-ykvd.onrender.com: the client as a
   Render Static Site, the API as a Render web service from the server image,
   and the database on Neon. Every setting and the measured free-tier limits
