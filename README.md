@@ -15,13 +15,40 @@ Development course project.
 
 ## Status
 
+**Milestone 3 (Deploy) is complete, submitted November 30, 2026.** The
+submitted version is the commit tagged **`milestone-3`**, released as
+**`v1.0.0`** ([CHANGELOG.md](./CHANGELOG.md)).
+
+**Live at https://roomsync-ykvd.onrender.com**, deployed from `main` by CD
+after every check passes ([deployment.md](./docs/process/deployment.md)).
+
+Milestone 3 adds:
+
+- **Deployment:** Docker images for the server and client, Docker Compose
+  running the whole app, the live site on Render with its database on Neon,
+  and a CD pipeline that deploys `main` only after CI passes.
+- **One feature built with a disclosed AI-assisted workflow:** only the payer
+  or the recipient can record a payment, and every record shows who entered
+  it (#90), with the [record](./docs/process/ai-assisted-workflow.md) of what
+  was asked, accepted, edited and rejected.
+- **Reports:** a [metrics report](./docs/process/metrics.md) (coverage trend,
+  code quality, deployment frequency), a [risk
+  register](./docs/process/risk-register.md) and [maintenance
+  plan](./docs/process/maintenance-plan.md), the
+  [retrospective](./docs/process/retrospective.md), and the [demo
+  script](./docs/process/demo-script.md).
+- **Security:** a security event log, two dependency advisories fixed before
+  the deploy, and the visitor's real IP behind the host's proxies, so the
+  per-IP rate limits work in production.
+
+What didn't make it is under [Known limitations](#known-limitations).
+
 Milestone 1 (Build) is complete: every P0 user story, US-01 through US-10, is
 built and merged, with its design documentation. The submitted version is the
 commit tagged `milestone-1`.
 
 Milestone 2 (Test) is complete, submitted November 2, 2026. The submitted
-version is the commit tagged `milestone-2`, released as `v0.3.0`
-([CHANGELOG.md](./CHANGELOG.md)). It adds:
+version is the commit tagged `milestone-2`, released as `v0.3.0`. It adds:
 
 - **New features:** the History screen and expense detail (US-11), editing
   and deleting an expense (US-12), and revoking an invitation link (US-14).
@@ -33,23 +60,53 @@ version is the commit tagged `milestone-2`, released as `v0.3.0`
 - **Process:** CI on every pull request, branch protection on `main` with
   required review and checks, and documented contribution conventions.
 
-Removing a member or leaving a household (US-13) was planned for Milestone 2
-but not finished; it moves to Milestone 3, with the other open items in
-[BACKLOG.md](./BACKLOG.md#sprint-3-and-sprint-4-plan-milestone-2).
-
 | Milestone | Goal | Status |
 |---|---|---|
 | Milestone 0 | Propose | Complete |
 | Milestone 1 | Build the MVP | Complete (`milestone-1`, `v0.1.0`) |
 | Milestone 2 | Test, improve, and secure | Complete (`milestone-2`, `v0.3.0`) |
-| Milestone 3 | Deploy | In progress, due November 30, 2026 ([plan](./BACKLOG.md#sprint-5-and-sprint-6-plan-milestone-3)) |
+| Milestone 3 | Deploy | Complete (`milestone-3`, `v1.0.0`; [outcome](./BACKLOG.md#milestone-3-outcome)) |
 
-**Live at https://roomsync-ykvd.onrender.com** (#117). It runs `main` on
-Render's and Neon's free plans. The first request after 15 minutes without
-visitors takes about 30 seconds while the server wakes up; after that it's
-normal. To try it with the demo household, see
-[deployment.md](./docs/process/deployment.md) §7. Everything about how it's
-deployed is in [deployment.md](./docs/process/deployment.md).
+### The live site
+
+https://roomsync-ykvd.onrender.com runs `main` on Render's and Neon's free
+plans.
+- **The first request after 15 minutes without visitors takes about 30
+  seconds** while the server wakes up; after that it's normal.
+- **To try it,** register an account, or sign in as one of the demo accounts
+  in [Seed data](#seed-data) if the demo household has been created there
+  ([deployment.md](./docs/process/deployment.md) §7). The
+  [walkthrough](#verifying) works the same on the live site as locally.
+- Everything about how it's deployed is in
+  [deployment.md](./docs/process/deployment.md).
+
+### Known limitations
+
+- **Removing a member or leaving a household (US-13, #74) was never built.**
+  It was planned for Milestone 2, moved to Milestone 3, and dropped when it
+  hadn't started by the feature freeze ([BACKLOG.md](./BACKLOG.md#milestone-3-outcome)).
+  A member stays in their household for good, and a user can belong to only
+  one, so a user who joins the wrong household needs a new account.
+- **Free-tier hosting:** a cold start of about 30 seconds after 15 idle
+  minutes; Neon keeps a 6-hour restore window
+  ([maintenance plan](./docs/process/maintenance-plan.md)).
+- **The demo accounts' password is public** in this README, so anyone can
+  sign in to the demo household on the live site and change its fictional
+  data. Real accounts are separate.
+- **A payer can record a payment they never made.** It shows as "Recorded by"
+  them in History, but nothing asks the recipient to confirm (threat model,
+  H4; accepted).
+- **Wrapped page headings are crowded on phones** (#109), a cosmetic issue
+  found on a real iPhone.
+- **The static client sends no security headers or Content-Security-Policy**
+  (#102); the API does.
+- **No automated dependency alerts** (#100): dependencies are audited by hand
+  at each milestone ([dependency audit](./docs/security/dependency-audit.md)).
+  At `v1.0.0`, one high advisory under the Prisma CLI is accepted as
+  unreachable, and the development-only advisories through Vitest 2 remain
+  (#101).
+- **Tested browsers:** Chrome, Edge and Firefox on desktop and an iPhone in
+  Safari; Android was not tested.
 
 ## Team
 
@@ -71,7 +128,7 @@ deployed is in [deployment.md](./docs/process/deployment.md).
 | CI | GitHub Actions: lint, typecheck, build, unit tests with coverage, integration tests | In place; required to merge |
 | Testing | Vitest 2 + Supertest; `@vitest/coverage-v8`; integration tests against PostgreSQL | In place |
 | Component tests | React Testing Library, in jsdom | In place (#76) |
-| Deployment | Render | Planned for Milestone 3 |
+| Deployment | Render (a static site for the client, a web service for the API) and Neon (PostgreSQL), deployed by GitHub Actions | In place (#117, #118) |
 
 Version pins worth knowing: Vite 6 rather than 8, and Vitest 2 rather than 4,
 because the newer majors depend on Rolldown, whose native binding is blocked
@@ -551,6 +608,8 @@ docker compose down -v        # also deletes the database volume, for a clean st
 - [Design patterns](./docs/design/design-patterns.md)
 - [Test coverage: baseline and targets](./docs/testing/coverage.md)
 - [AI-assisted workflow: the record for #90](./docs/process/ai-assisted-workflow.md)
+- [Semester retrospective](./docs/process/retrospective.md)
+- [Live demonstration script](./docs/process/demo-script.md)
 - [Responsive design considerations](./docs/design/responsive-design.md), with
   [screenshots of every screen at 375px and 1280px](./docs/design/screenshots/)
 - [Product brief and MVP scope](./docs/product-brief.md)

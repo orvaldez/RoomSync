@@ -7,10 +7,10 @@ Tracked in #121.
 
 **Data points.** `milestone-1` (`1eca04e`, September 30), the coverage
 baseline (`963dd2e`, October 12, from [`coverage.md`](../testing/coverage.md)),
-and `milestone-2` (`596bd35`, November 2). `v1.0.0` is added at the end of
-Milestone 3 (#125).
+`milestone-2` (`596bd35`, November 2), and `v1.0.0` (November 29: `main` with
+#141 and #142, the last code changes before the release).
 
-*Measured November 3, 2026.*
+*First measured November 3, 2026; the `v1.0.0` column added November 29.*
 
 ## 1. Coverage trend
 
@@ -23,16 +23,19 @@ checking out that tag and running the same command with the same
 
 Statements, with branches in brackets:
 
-| Area | `milestone-1` (Sep 30) | Baseline (Oct 12) | `milestone-2` (Nov 2) | Target |
-|---|---|---|---|---|
-| **Server, all files** | 73.4% (94.7%) | 74.5% (94.5%) | 74.1% (94.7%) | 70% |
-| Server services | 99.3% (98.3%) | 99.3% (98.4%) | 99.4% (98.5%) | 95% |
-| Server routes | 100% (87.7%) | 100% (87.7%) | 100% (89.2%) | 95% |
-| Server middleware | 77.0% (72.4%) | 86.0% (80.4%) | 88.6% (80.8%) | 80% |
-| Server repositories (mocked) | 9.0% | 9.0% | 7.8% | none |
-| **Client, all files** | 7.0% (77.3%) | 7.0% (77.3%) | **56.9%** (75.4%) | 50% |
-| Client `src/lib`, except `api.ts` | 100% (98.5%) | 100% (98.5%) | 100% (98.4%) | 95% |
-| Client pages, components, auth | 0% (5%) | 0% (5%) | **54.7%** (67.0%) | none yet |
+| Area | `milestone-1` (Sep 30) | Baseline (Oct 12) | `milestone-2` (Nov 2) | `v1.0.0` (Nov 29) | Target at `v1.0.0` |
+|---|---|---|---|---|---|
+| **Server, all files** | 73.4% (94.7%) | 74.5% (94.5%) | 74.1% (94.7%) | 74.9% (94.7%) | 70% |
+| Server services | 99.3% (98.3%) | 99.3% (98.4%) | 99.4% (98.5%) | 99.4% (98.6%) | 95% |
+| Server routes | 100% (87.7%) | 100% (87.7%) | 100% (89.2%) | 100% (89.6%) | 95% |
+| Server middleware | 77.0% (72.4%) | 86.0% (80.4%) | 88.6% (80.8%) | **91.5%** (85.2%) | 80% |
+| Server repositories (mocked) | 9.0% | 9.0% | 7.8% | 8.0% | none |
+| **Client, all files** | 7.0% (77.3%) | 7.0% (77.3%) | **56.9%** (75.4%) | **70.8%** (80.3%) | 65% (raised from 50% in #133) |
+| Client `src/lib`, except `api.ts` | 100% (98.5%) | 100% (98.5%) | 100% (98.4%) | 100% (98.7%) | 95% |
+| Client pages, components, auth | 0% (5%) | 0% (5%) | **54.7%** (67.0%) | **73.5%** (74.3%) | none |
+
+Functions and lines at `v1.0.0`, which the table above leaves out for width:
+server 80.6% functions and 74.9% lines; client 63.8% and 70.8%.
 
 **Integration coverage**, measured for the first time here, at `milestone-2`
 (the 33 integration tests against PostgreSQL):
@@ -58,21 +61,33 @@ Statements, with branches in brackets:
   new query (editing, deleting, revoking) adds uncovered lines there. The
   integration tests cover the same files at **91.7%**. `coverage.md` said that
   would be measured at Milestone 3, and this is that measurement.
+- **At `v1.0.0`, the client rose again,** from 57% to 71%, with component
+  tests for History, the expense detail and editing an expense (#133). Its
+  floor rose to 65% with them, so it can't slide back.
+- **Middleware rose again,** to 91.5%, because each new piece came with its
+  tests: the security event log (#130, #139) and the trusted-proxy list
+  (#141).
+- Integration coverage wasn't re-measured at `v1.0.0`: it needs the database
+  running, and the five integration tests added since (#127) cover the
+  settlement rule, which the unit tests already cover at 99%.
 
 ## 2. Code-quality indicators
 
 ### Size and tests
 
-| | `milestone-1` | `milestone-2` | Change |
-|---|---|---|---|
-| Server: code lines (non-test) | 2,780 in 36 files | 3,261 in 38 files | +17% |
-| Client: code lines (non-test) | 2,552 in 25 files | 3,456 in 32 files | +35% |
-| Server unit tests | 408 | 483 | +75 |
-| Server integration tests | 0 | 33 | +33 |
-| Client tests | 91 | 157 | +66 |
-| **All automated tests** | **499** | **673** | +35% |
-| Server unit tests per 100 code lines | 14.7 | 14.8 | flat |
-| Client tests per 100 code lines | 3.6 | 4.5 | up |
+| | `milestone-1` | `milestone-2` | `v1.0.0` | Change in Milestone 3 |
+|---|---|---|---|---|
+| Server: code lines (non-test) | 2,780 in 36 files | 3,261 in 38 files | 3,429 in 40 files | +5% |
+| Client: code lines (non-test) | 2,552 in 25 files | 3,456 in 32 files | 3,511 in 32 files | +2% |
+| Server unit tests | 408 | 483 | 514 | +31 |
+| Server integration tests | 0 | 33 | 38 | +5 |
+| Client tests | 91 | 157 | 190 | +33 |
+| **All automated tests** | **499** | **673** | **742** | +10% |
+| Server unit tests per 100 code lines | 14.7 | 14.8 | 15.0 | flat |
+| Client tests per 100 code lines | 3.6 | 4.5 | 5.4 | up |
+
+Milestone 3 added little code and a lot of tests: it was a milestone of
+deploying, measuring and documenting, not of features.
 
 "Code lines" are non-blank lines that aren't comments, in `src/`, without the
 test files.
@@ -90,6 +105,12 @@ function becomes hard to test fully.
 | Server, `milestone-2` | 317 | 1.92 | 1 | 13 | 2 |
 | Client, `milestone-1` | 178 | 2.75 | 1 | 22 | 6 |
 | Client, `milestone-2` | 248 | 2.73 | 1 | **33** | 7 |
+| Server, `v1.0.0` | 328 | 2.00 | 1 | 13 | 3 |
+| Client, `v1.0.0` | 249 | 2.68 | 1 | 22 | 6 |
+
+At `v1.0.0`, the server has one new function over 10: `createSettlement`
+(11), which gained the payer-or-recipient check in #90. The client's maximum
+is back to `buildDraft` (22) after the refactor below.
 
 **The server stayed flat:** 49 more functions, the same mean, and no new
 function over 10. The two over 10 are `updateChore` (13) and `netOwed` (11),
@@ -116,7 +137,7 @@ The mean fell from 2.74 to 2.68 across the same 249 functions.
 These are pass-or-fail in CI rather than trends, so they read the same at
 every point since they were introduced:
 
-| Check | Since | Result at `milestone-2` |
+| Check | Since | Result at `milestone-2` and `v1.0.0` |
 |---|---|---|
 | TypeScript errors, server and client | Milestone 1 (CI since #81) | 0 |
 | ESLint findings, client | Milestone 1 (CI since #81) | 0 |
@@ -134,9 +155,12 @@ point:
 | September 9 | 6 | At the scaffold (#24) |
 | October 7 | 8 (1 critical) | `proxy-addr` and `fast-uri` added |
 | October 21 | 9 → **0** | `npm audit fix`, no major upgrade (#103) |
+| November 4 | 2 → **0** | `body-parser` and `ip-address`, before the deploy (#132) |
+| November 29 | 1 (high, counted 3 times) | `effect` under the Prisma CLI; not reachable, accepted for `v1.0.0` |
 
-Seven development-only advisories remain in each workspace, through Vitest 2
-(#101). None ship.
+Development-only advisories remain in both workspaces, through Vitest 2 and
+ESLint's dependencies (#101): at `v1.0.0`, 18 in `server/` beyond the one
+above and 19 in `client/`. None ship.
 
 ### CI health on `main`
 

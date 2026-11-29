@@ -21,16 +21,17 @@ Owners follow the proposal's §10: Agustin owns deployment, containers and CI;
 Orlando owns the schema, the README and quality reporting; process risks are
 shared.
 
-*Last reviewed: November 3, 2026, at the start of Sprint 5.*
+*Last reviewed: November 29, 2026, for the Milestone 3 submission. Risks 1 to
+4 were updated with what Sprints 5 and 6 showed.*
 
 ## Summary
 
 | # | Risk | Category | Likelihood | Impact | Owner | Status |
 |---|---|---|---|---|---|---|
-| 1 | Scope becomes too large | Scheduling | Medium | High | Both | **Mitigated**; one story slipped |
-| 2 | The team falls behind schedule | Scheduling | Medium → **High** | High | Both | **Occurred** twice |
-| 3 | One member becomes unavailable for a period | Team | Medium | High | Both | **Occurred**, as a review gap |
-| 4 | Unequal workload between members | Team | Medium | High | Both | **Mitigated** |
+| 1 | Scope becomes too large | Scheduling | Medium | High | Both | **Mitigated**; US-13 and five P1 items dropped from Milestone 3 |
+| 2 | The team falls behind schedule | Scheduling | Medium → **High** | High | Both | **Occurred** three times |
+| 3 | One member becomes unavailable for a period | Team | Medium → **High** | High | Both | **Occurred**: a review gap in Milestone 2, three weeks in Milestone 3 |
+| 4 | Unequal workload between members | Team | Medium | High | Both | **Occurred** in Milestone 3 |
 | 5 | Database design problems | Technical | Medium → Low | Medium | Orlando | **Mitigated** |
 | 6 | Incorrect balances from rounding | Data | Medium | High | Orlando | **Mitigated** |
 | 7 | Concurrent actions produce inconsistent data | Data | Low | Medium | Both | **Occurred** once, fixed |
@@ -63,6 +64,12 @@ shared.
   #93), was kept out of the plan rather than squeezed in.
 - **Status:** **Mitigated.** The P0/P1 split, redefined for Milestone 2 as
   "graded now" versus "can slip", is what made the slip harmless.
+- **Milestone 3:** the same rule decided what to drop. US-13 (#74) was not
+  started by the November 23 freeze, so it leaves the course's scope, along
+  with the P1 items #100, #101, #102 and #109; `BACKLOG.md` (Milestone 3
+  outcome) gives each reason. Every P0 item shipped. The cost is real: the
+  proposal's member-management story is the one planned feature that never
+  shipped, and the README lists it under Known limitations.
 
 ### 2. The team falls behind schedule
 
@@ -79,6 +86,12 @@ shared.
 - **Status:** **Occurred.** For Milestone 3: the first deployment moved to the
   start of Sprint 5 (November 10) and the feature freeze to a full week before
   the due date (November 23).
+- **Milestone 3, a third time:** the early deploy worked, live on November 4,
+  six days ahead of plan (#136). After that, nothing merged between November
+  12 and November 28. The deployment follow-up (#117, due November 10) and the
+  CD pipeline (#118, due November 12) opened as pull requests on November 29,
+  the day before the due date (#141, #142), and US-13 missed the freeze
+  entirely (risk 1).
 
 ### 3. One member becomes unavailable for a period
 
@@ -94,6 +107,19 @@ shared.
   the one thing only the other member can do.
 - **Status:** **Occurred**, as a review gap rather than lost work. See risk 16
   for the response.
+- **Milestone 3: it occurred in full.** Between November 7 and November 28
+  there was no activity from Agustin on GitHub: no commits pushed, pull
+  requests, reviews or comments. The proxy fix had been committed on
+  November 6 and opened as #141 on November 29. His Sprint 5 and Sprint 6 items (#117, #118, #74, #100,
+  #102, #109) didn't move in that time, and Orlando's three approved pull
+  requests (#138 to #140) waited six days to merge until both agreed who
+  merges. The full-stack mitigation could not cover it: deployment needs
+  access to the Render account, which only Agustin had, so neither the
+  deploy follow-up nor the CD pipeline's secrets could be picked up by the
+  other member. **Revised likelihood: High.** **What should have been in
+  place:** shared access to every external account (Render, Neon) from the
+  first deploy, and a rule that an owner silent for more than three days
+  hands their items over.
 
 ### 4. Unequal workload between members
 
@@ -104,8 +130,15 @@ shared.
   `milestone-1` to `milestone-2`. Ownership moved when it needed to: the
   balances and dashboard stories moved to Agustin in Sprint 2, and #113
   re-applied Agustin's evidence after a merge went to the wrong branch.
-- **Status:** **Mitigated.** The Milestone 3 plan splits the work along the
-  proposal's §10 (`BACKLOG.md`).
+- **Status:** **Mitigated** through Milestone 2. The Milestone 3 plan splits
+  the work along the proposal's §10 (`BACKLOG.md`).
+- **Milestone 3: occurred.** Of the pull requests merged between
+  `milestone-2` and the submission, Orlando authored 12 (#126 to #130, #132 to
+  #135, #138 to #140) and Agustin 3 (#131, #136, #137), with #141 and #142
+  opened on November 29 (`BACKLOG.md`, Milestone 3 outcome). The plan's split
+  was even; the outcome wasn't, because of risk 3. The rebalancing the
+  proposal names, at the next sprint boundary, didn't happen: at the Sprint 6
+  boundary (November 16), #74 was still assigned to Agustin and not started.
 
 ### 5. Database design problems
 

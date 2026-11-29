@@ -37,8 +37,10 @@ needs both people for anything to merge to `main` (risk register, 16).
   issue and its own pull request. Express 5 is the example
   (`dependency-audit.md`, "Decision on Express 5").
 - **Automated alerts:** Dependabot alerts and security updates, plus GitHub
-  Actions pinned to commit SHAs, are #100. Until that lands, nothing announces
-  a new advisory between audits.
+  Actions pinned to commit SHAs, are #100, which didn't make Milestone 3.
+  Until it lands, nothing announces a new advisory between audits; turning on
+  Dependabot alerts in the repository's settings is the first step for anyone
+  who keeps the project running.
 - **The test toolchain** stays on Vite 6 and Vitest 2 because of a machine
   constraint (risk register, 18). #101 tracks moving off it.
 

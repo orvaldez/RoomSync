@@ -3,6 +3,47 @@
 Findings from `npm audit --omit=dev` in `server/`, with triage and decisions.
 Re-run and update this file at each milestone.
 
+## 2026-11-29 (`v1.0.0`)
+
+The Milestone 3 audit, on `main` before the release. One new advisory reaches
+the server's production dependencies, through the Prisma CLI, which has been a
+production dependency since #131 because the container runs
+`prisma migrate deploy` when it starts.
+
+| Package | Advisory | Severity | Through | Installed | Fixed in |
+|---|---|---|---|---|---|
+| `effect` | GHSA-7589-6fvf-x4pw: ReDoS in `Schema.TemplateLiteral`'s compiled regex (published November 19) | High | `prisma` 7.10.1 → `@prisma/config` 7.10.1 | 3.20.0 | 3.22.1 |
+
+`npm audit` counts it three times (`effect`, `@prisma/config`, `prisma`), so
+the server's production total reads **3 high**, from one advisory.
+
+| Workspace | Scope | November 4 | November 29 |
+|---|---|---|---|
+| `server/` | production (`--omit=dev`) | 0 | **3 high, one advisory** |
+| `server/` | all, dev included | 19 (3 critical, 1 high, 15 moderate) | 21 (3 critical, 4 high, 14 moderate) |
+| `client/` | production | 0 | 0 |
+| `client/` | all, dev included | — | 19 (3 critical, 2 high, 14 moderate) |
+
+**Decision: accept for `v1.0.0`.**
+- **Not reachable.** `@prisma/config` uses `effect`'s schemas to validate
+  the project's own `prisma.config.ts` when the CLI starts. It runs once, at
+  container start, on a file in the image. No request, header or stored value
+  reaches it, so there is nothing for an attacker to feed it.
+- **No fix within the normal process.** `@prisma/config` pins `effect` to
+  exactly `3.20.0`, so `npm audit fix` can't move it; its only suggestion is
+  downgrading Prisma to 6.12.0, a major version back. The alternative is an
+  npm `overrides` entry forcing `effect` 3.22.4 (October 22, old enough under
+  the two-week rule) under the CLI that applies production migrations. That
+  is a version Prisma hasn't tested with, and it was found the night before
+  submission, so it isn't worth the risk to the deploy.
+- **When to revisit:** the first Prisma release that moves `@prisma/config` to
+  a fixed `effect`; take it once it is two weeks old. If Prisma doesn't move,
+  try the override on a branch with the integration tests and a staging
+  deploy.
+
+The development-only advisories are unchanged in kind: Vitest 2, ESLint and
+their transitive packages (#101, out of scope for Milestone 3). None ship.
+
 ## 2026-11-04 (two new production advisories, before the deployment)
 
 Two advisories published since the October 21 review reached the server's
