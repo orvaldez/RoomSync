@@ -107,6 +107,28 @@ deployment to the `production` environment (the repository's
 at a time, in order. The API always deploys first, because it applies pending
 migrations as it starts, and the new client may need them.
 
+**Evidence that a failing check stops the deploy** (November 29, 2026,
+[run 46322775375](https://github.com/orvaldez/RoomSync/actions/runs/46322775375),
+attempt 2). It ran on the throwaway branch `evidence/cd-skips-on-failure`
+(commit `60d8ec8`), which was never merged and is now deleted. That branch:
+
+- ran the workflow on its own pushes and treated itself as `main` in the
+  `deploy` job's `if`, so only `needs` could stop the job
+- added a test that fails on purpose
+- replaced the `deploy` job's steps with a single `echo`, with no hooks, no
+  secrets and no `production` environment, so even a mistake couldn't deploy
+
+| Job | Result |
+|---|---|
+| `server` | **failure**: `expected 'this commit' to be 'deployed'`, the deliberate test |
+| `client` | success |
+| `integration` | success |
+| `deploy` | **skipped** |
+
+Attempt 1 is the same, except that `integration` also failed: Amazon's public
+registry refused the Postgres image ("Data limit exceeded"), so it was re-run.
+GitHub deletes run logs after 90 days, so this table is the lasting record.
+
 **The two secrets:** in Render, each service's **Settings → Deploy Hook**.
 In GitHub, **Settings → Secrets and variables → Actions → Repository
 secrets**: `RENDER_DEPLOY_HOOK_API` and `RENDER_DEPLOY_HOOK_CLIENT`. Each is
