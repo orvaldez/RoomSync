@@ -336,7 +336,8 @@ shared.
   `DATABASE_URL` (Neon's) exist only in Render's environment settings. Neither
   went through the repository, a pull request or a chat. Rotating the database
   password is in the maintenance plan §6. Since #118, the two deploy hooks are
-  environment secrets of GitHub's `production` environment, copied from Render.
+  GitHub Actions repository secrets, copied from Render. Pull requests from
+  forks don't receive them.
   The workflow never prints them, and GitHub masks them in logs. A leaked hook
   can deploy only commits already in the repository. Regenerating one is also
   in the maintenance plan §6.

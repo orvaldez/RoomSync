@@ -123,7 +123,7 @@ about a minute of downtime.
 deploy that service (only commits already in the repository, but at any time).
 In Render, **Settings → Deploy Hook → Regenerate** on that service, then paste
 the new URL into the matching GitHub secret, `RENDER_DEPLOY_HOOK_API` or
-`RENDER_DEPLOY_HOOK_CLIENT`, in the `production` environment
+`RENDER_DEPLOY_HOOK_CLIENT`, under the repository's Actions secrets
 (`deployment.md` §3). The old URL stops working at once.
 
 ## 7. Backups and restoring data

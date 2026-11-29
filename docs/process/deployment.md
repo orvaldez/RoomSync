@@ -108,10 +108,13 @@ at a time, in order. The API always deploys first, because it applies pending
 migrations as it starts, and the new client may need them.
 
 **The two secrets:** in Render, each service's **Settings → Deploy Hook**.
-In GitHub, **Settings → Environments → production → Environment secrets**:
-`RENDER_DEPLOY_HOOK_API` and `RENDER_DEPLOY_HOOK_CLIENT`. Each is the hook URL
-exactly as Render shows it. The job adds `&ref=<commit>` itself. If a hook
-leaks, regenerate it in Render and update the secret.
+In GitHub, **Settings → Secrets and variables → Actions → Repository
+secrets**: `RENDER_DEPLOY_HOOK_API` and `RENDER_DEPLOY_HOOK_CLIENT`. Each is
+the hook URL exactly as Render shows it. The job adds `&ref=<commit>` itself. If a hook
+leaks, regenerate it in Render and update the secret. They are repository
+secrets, not `production` environment secrets: with both members able to push,
+an environment only narrows who can read them if it also limits deployments to
+`main`. Moving them there later needs no workflow change.
 
 **Deploying by hand**, when CI can't: in Render, **Manual Deploy → Deploy
 latest commit**, on `roomsync-api` first, then on `roomsync`. On start, the
