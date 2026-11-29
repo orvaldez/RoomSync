@@ -227,7 +227,7 @@ them, and `npm run dev` restarts on every file save.
   PostgreSQL, or Redis.
 - **The IP is `req.ip`.** In production Express trusts the host's proxies
   by address: private addresses (Render's `10.x`) and Cloudflare's published
-  ranges (`server/src/middleware/trusted-proxies.ts`, #PRNUM). `req.ip` is the
+  ranges (`server/src/middleware/trusted-proxies.ts`, #141). `req.ip` is the
   first address in `X-Forwarded-For`, from the right, that isn't one of them:
   the visitor. Outside production no proxy is trusted, so a client can't pick
   its own address by sending that header.

@@ -57,7 +57,7 @@ Environment variables:
 | `NODE_ENV` | `production` | Turns on the secure cookie, HSTS and `trust proxy` (`middleware/session.ts`) |
 | `DATABASE_URL` | Neon's **direct** connection string (Connect → connection pooling **off**) | Prisma's migrations need a direct connection rather than a pooled one, and the server keeps its own pool anyway |
 | `SESSION_SECRET` | Generated in Render ("Generate") | Never anywhere else. The server refuses the example value in production |
-| `TRUST_PROXY_HOPS` | **none: delete it** | Read only between #136 and #PRNUM. The proxies are now trusted by address (§5) |
+| `TRUST_PROXY_HOPS` | **none: delete it** | Read only between #136 and #141. The proxies are now trusted by address (§5) |
 
 `PORT` is not set: Render sets it (10000), and the server reads it.
 
@@ -156,7 +156,7 @@ Render's proxies twice. **No single count works:** 3 leaves the site path on a
 Cloudflare address shared by many visitors, and 5 lets anyone calling the API
 directly choose their own address.
 
-**The fix (#PRNUM):** trust the proxies by address instead. In production the
+**The fix (#141):** trust the proxies by address instead. In production the
 server trusts private addresses (Render's `10.x`) and Cloudflare's published
 ranges (`server/src/middleware/trusted-proxies.ts`), and takes the first
 address from the right that isn't one of them. That is the visitor on both

@@ -49,7 +49,7 @@ Every version is a GitHub release whose notes match its section below.
   published ranges, by address, when it reads the visitor's IP. The per-IP
   rate limits and the security log now see the real visitor on both ways into
   the API; a count of hops couldn't, since the site's `/api` rewrite adds two
-  (#136, #PRNUM).
+  (#136, #141).
 
 ### Changed
 

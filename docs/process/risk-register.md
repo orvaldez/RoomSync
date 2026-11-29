@@ -215,7 +215,7 @@ shared.
   `10.x` proxy. The per-IP limits then counted the whole site as one visitor:
   ten registrations site-wide in 15 minutes would block everyone. Measuring
   the proxy chain on Render showed the visitor 3 hops back on one path and 5
-  on the other, so no hop count works; #PRNUM trusts the proxies by address
+  on the other, so no hop count works; #141 trusts the proxies by address
   instead (`deployment.md` §5).
 - **Status:** **Occurred**, early, as the proposal intended, and fixed.
 
