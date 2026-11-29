@@ -288,7 +288,7 @@ First, that the API is up:
 
 ```bash
 curl http://localhost:4000/api/health
-# -> {"status":"ok","service":"roomsync-api"}
+# -> {"status":"ok","service":"roomsync-api","commit":null}
 ```
 
 With the Docker-only quick start, the same check goes through the client's
@@ -416,7 +416,7 @@ before-and-after evidence and the trade-offs are in
 
 Every suite, and what a passing run looks like at the `milestone-2` commit.
 All of them also run in CI on every pull request
-([Continuous integration](#continuous-integration)).
+([CI/CD](#cicd)).
 
 | Suite | Command | Needs | Expected |
 |---|---|---|---|
@@ -498,16 +498,23 @@ invitations (`household`), expenses, balances and settlements (`money`), chores
 (`isolation`). The expected balances in `money.integration.test.ts` are worked
 out by hand in its comments.
 
-### Continuous integration
+### CI/CD
 
 [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on every pull
-request and every push to `main`, on Node 20, as three jobs:
+request and every push to `main`, on Node 20, as three check jobs and, on
+`main` only, a deploy job:
 
 | Job | Steps |
 |---|---|
 | `server` | `npm ci`, `npx prisma generate`, `npm run typecheck`, `npm run lint`, `npm run test:coverage`, then uploads the coverage report as the `coverage-server` artifact |
 | `client` | `npm ci`, `npm run lint`, `npm run build` (which runs `tsc -b`), `npm run test:coverage`, then uploads the `coverage-client` artifact |
 | `integration` | A `postgres:16` service container, then `npm ci`, `npx prisma generate`, `npm run test:integration` |
+| `deploy` | Only on a push to `main`, and only once the other three pass. Deploys the API to Render at that commit, waits until `/api/health` reports the commit, then deploys the client and checks the public site ([details](./docs/process/deployment.md#3-deploying)) |
+
+**Deployment:** a failing check skips `deploy`, so a commit that fails CI
+never reaches https://roomsync-ykvd.onrender.com. Each deploy is listed on the
+repository's **Deployments** page under `production`. Deploys run one at a
+time, and a run on `main` is never cancelled by the next push.
 
 To reproduce a failing job locally, run the same steps in that directory. The
 server job sets a placeholder `DATABASE_URL`, because `prisma.config.ts` needs
