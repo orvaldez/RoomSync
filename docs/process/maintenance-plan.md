@@ -8,8 +8,8 @@ and the [OWASP review](../security/owasp-review.md), which it doesn't repeat.
 
 **Status, November 4, 2026.** Deployed (#117): the client and API on Render,
 the database on Neon, at https://roomsync-ykvd.onrender.com. Every setting is
-in [`deployment.md`](./deployment.md). What still depends on CD says
-**To complete in #118**.
+in [`deployment.md`](./deployment.md). Since #118, CI deploys `main` after its
+checks pass.
 
 ## 1. Who supports it
 
@@ -43,6 +43,11 @@ needs both people for anything to merge to `main` (risk register, 16).
   who keeps the project running.
 - **The test toolchain** stays on Vite 6 and Vitest 2 because of a machine
   constraint (risk register, 18). #101 tracks moving off it.
+- **Cloudflare's IP ranges,** at each milestone: compare
+  `server/src/middleware/trusted-proxies.ts` with
+  https://www.cloudflare.com/ips-v4 and https://www.cloudflare.com/ips-v6.
+  A missing range makes some visitors look like a Cloudflare address; it
+  doesn't let anyone forge theirs.
 
 ## 3. Reporting and fixing bugs
 
@@ -77,14 +82,16 @@ public issue; send those to the other member directly.
   service (the API), both on the free plan, and a free Neon database, all in
   Ohio. The settings, URLs and measured limits are in
   [`deployment.md`](./deployment.md) §1–§4.
-- **How a deployment happens:** today by hand, with **Manual Deploy** on each
-  Render service (`deployment.md` §3). Auto-deploy is off on both. **To
-  complete in #118:** CD deploys `main` after the three CI jobs pass.
+- **How a deployment happens:** CI's `deploy` job deploys each push to `main`
+  after the three CI jobs pass, through Render's deploy hooks, at the commit
+  that passed (`deployment.md` §3, #118). Auto-deploy is off on both
+  services. **Manual Deploy** in Render is the fallback when CI can't run.
 - **Rolling back:** redeploy the last good commit on Render
   (`deployment.md` §3). When that isn't enough is below.
 - **Health:** `GET /api/health` is the API service's health check in Render.
-  #118 adds a check of the public URL after each deploy, so a broken deploy
-  fails the CD run visibly.
+  It also reports the deployed commit, and the `deploy` job waits for it to
+  match, then checks the public site. A broken deploy fails the CD run
+  visibly (#118).
 
 **Migrations** run on deploy with `prisma migrate deploy`, and are forward-only.
 To undo a migration, write a new one that reverses it, never edit one that has
@@ -117,7 +124,14 @@ change.
 project's **Roles** page), copy the new **direct** connection string, set it as
 `DATABASE_URL` on `roomsync-api` in Render, and save, which redeploys it. The
 API can't reach the database between the reset and the redeploy, so it takes
-about a minute of downtime. **The deploy hook:** to complete in #118.
+about a minute of downtime.
+
+**Rotating a deploy hook**, if one may have leaked: anyone with the URL can
+deploy that service (only commits already in the repository, but at any time).
+In Render, **Settings → Deploy Hook → Regenerate** on that service, then paste
+the new URL into the matching GitHub secret, `RENDER_DEPLOY_HOOK_API` or
+`RENDER_DEPLOY_HOOK_CLIENT`, under the repository's Actions secrets
+(`deployment.md` §3). The old URL stops working at once.
 
 ## 7. Backups and restoring data
 
@@ -140,8 +154,8 @@ anyone's real data.
 
 ## 8. Monitoring
 
-- **Today:** `GET /api/health` answers `{"status":"ok"}`, and CD will check it
-  after every deploy (#118). The server logs unexpected errors (`500`), never a
+- **Today:** `GET /api/health` answers `{"status":"ok"}` with the deployed
+  commit, and CD checks it after every deploy (#118). The server logs unexpected errors (`500`), never a
   stack trace or a database message in the response.
 - **Security events** (#99): one JSON line on standard output for each failed
   login, rate limit reached, refused request (`403`) and unknown household,
@@ -153,8 +167,8 @@ anyone's real data.
   plan, then deletes them. The security lines hold IP addresses, which are
   personal data, so nothing longer is set up. Neon keeps its monitoring for
   1 day.
-- **Known gap:** until `TRUST_PROXY_HOPS` is measured (`deployment.md` §5), the
-  logged IP is Render's internal proxy, not the visitor.
+- **The logged IP is the visitor's** on both ways into the API, since the
+  proxies are trusted by address (`deployment.md` §5).
 
 ## 9. After the semester
 

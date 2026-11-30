@@ -126,7 +126,7 @@ that member, zero means settled.
 
 | Method | Path | Request body | Success | Story |
 |---|---|---|---|---|
-| GET | `/api/health` | none | 200 `{ status, service }` | infra |
+| GET | `/api/health` | none | 200 `{ status, service, commit }` | infra |
 | POST | `/api/auth/register` | `{ name, email, password }` | 201 `{ user }` | US-01 |
 | POST | `/api/auth/login` | `{ email, password }` | 200 `{ user }` + session cookie | US-02 |
 | POST | `/api/auth/logout` | none | 204 | US-02 |
@@ -166,7 +166,9 @@ it needed no new routes.
 
 ## GET /api/health
 Auth: none
-Success: 200 { status: "ok", service: "roomsync-api" }
+Success: 200 { status: "ok", service: "roomsync-api", commit: string | null }
+The commit is the SHA Render deployed (RENDER_GIT_COMMIT), or null outside
+Render. The CD job (#118) waits for it to match the commit it deployed.
 Errors: none
 
 ### Accounts (US-01, US-02) - owner: Orlando

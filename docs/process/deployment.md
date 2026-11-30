@@ -47,7 +47,8 @@ nothing in Render has access to the repository beyond what anyone has.
 | Dockerfile Path | `server/Dockerfile` | |
 | Docker Command / Pre-Deploy Command | empty | The image's own command runs `prisma migrate deploy`, then the server. Pre-deploy is a paid feature anyway |
 | Health Check Path | `/api/health` | It doesn't query the database, so Render's checks don't keep Neon awake |
-| Auto-Deploy | **Off** | Until #118 deploys from CI, only after the checks pass |
+| Auto-Deploy | **Off** | CI deploys it, only after the checks pass (§3, #118) |
+| Deploy Hook | Copied into GitHub as `RENDER_DEPLOY_HOOK_API` (§3) | A secret: anyone with the URL can deploy |
 | Instance type | Free | |
 
 Environment variables:
@@ -57,7 +58,7 @@ Environment variables:
 | `NODE_ENV` | `production` | Turns on the secure cookie, HSTS and `trust proxy` (`middleware/session.ts`) |
 | `DATABASE_URL` | Neon's **direct** connection string (Connect → connection pooling **off**) | Prisma's migrations need a direct connection rather than a pooled one, and the server keeps its own pool anyway |
 | `SESSION_SECRET` | Generated in Render ("Generate") | Never anywhere else. The server refuses the example value in production |
-| `TRUST_PROXY_HOPS` | **To measure** (§5) | Unset means 1 |
+| `TRUST_PROXY_HOPS` | **none: delete it** | Read only between #136 and #141. The proxies are now trusted by address (§5) |
 
 `PORT` is not set: Render sets it (10000), and the server reads it.
 
@@ -70,6 +71,7 @@ Environment variables:
 | Build Command | `npm ci && npm run build` |
 | Publish Directory | `dist` |
 | Auto-Deploy | **Off**, as for the API |
+| Deploy Hook | Copied into GitHub as `RENDER_DEPLOY_HOOK_CLIENT` (§3) |
 | Environment | `NODE_VERSION` = `20`, the version CI builds with |
 
 Redirects and rewrites, **in this order**:
@@ -86,8 +88,58 @@ No other Neon service (storage, functions, auth) is used.
 
 ## 3. Deploying
 
-**Until #118:** in Render, **Manual Deploy → Deploy latest commit**, on
-`roomsync-api` first, then on `roomsync`, if the client changed. On start, the
+**Continuous deployment (#118):** every push to `main` deploys, but only after
+CI's `server`, `client` and `integration` jobs pass. The `deploy` job in
+[`ci.yml`](../../.github/workflows/ci.yml) then:
+
+1. Calls `roomsync-api`'s deploy hook with `ref` set to the run's commit, so
+   Render builds exactly the commit that passed, never a newer one.
+2. Polls `/api/health` until its `commit` (Render's `RENDER_GIT_COMMIT`) is
+   that commit, for up to 20 minutes. The old version answers until the new one
+   is live, so a plain `200` would prove nothing. The job fails if the commit
+   never appears.
+3. Calls `roomsync`'s deploy hook at the same commit.
+4. Loads the site and `/api/health` through the site's rewrite.
+
+A failing check skips the job, so nothing deploys. Each run is a GitHub
+deployment to the `production` environment (the repository's
+**Deployments** page), which is what the metrics report counts. Deploys run one
+at a time, in order. The API always deploys first, because it applies pending
+migrations as it starts, and the new client may need them.
+
+**Evidence that a failing check stops the deploy** (November 29, 2026,
+[run 46322775375](https://github.com/orvaldez/RoomSync/actions/runs/46322775375),
+attempt 2). It ran on the throwaway branch `evidence/cd-skips-on-failure`
+(commit `60d8ec8`), which was never merged and is now deleted. That branch:
+
+- ran the workflow on its own pushes and treated itself as `main` in the
+  `deploy` job's `if`, so only `needs` could stop the job
+- added a test that fails on purpose
+- replaced the `deploy` job's steps with a single `echo`, with no hooks, no
+  secrets and no `production` environment, so even a mistake couldn't deploy
+
+| Job | Result |
+|---|---|
+| `server` | **failure**: `expected 'this commit' to be 'deployed'`, the deliberate test |
+| `client` | success |
+| `integration` | success |
+| `deploy` | **skipped** |
+
+Attempt 1 is the same, except that `integration` also failed: Amazon's public
+registry refused the Postgres image ("Data limit exceeded"), so it was re-run.
+GitHub deletes run logs after 90 days, so this table is the lasting record.
+
+**The two secrets:** in Render, each service's **Settings → Deploy Hook**.
+In GitHub, **Settings → Secrets and variables → Actions → Repository
+secrets**: `RENDER_DEPLOY_HOOK_API` and `RENDER_DEPLOY_HOOK_CLIENT`. Each is
+the hook URL exactly as Render shows it. The job adds `&ref=<commit>` itself. If a hook
+leaks, regenerate it in Render and update the secret. They are repository
+secrets, not `production` environment secrets: with both members able to push,
+an environment only narrows who can read them if it also limits deployments to
+`main`. Moving them there later needs no workflow change.
+
+**Deploying by hand**, when CI can't: in Render, **Manual Deploy → Deploy
+latest commit**, on `roomsync-api` first, then on `roomsync`. On start, the
 API applies any pending migrations, then listens. A successful API deploy logs
 `All migrations have been successfully applied.` (or
 `No pending migrations to apply.`) and then
@@ -120,34 +172,57 @@ From the providers' documentation, checked the same day:
 | Logs | 7 days on the Hobby plan | Monitoring kept 1 day |
 | Expiry | None for web services and static sites | **None.** The free plan is permanent |
 
-## 5. Measuring `TRUST_PROXY_HOPS`
+## 5. The visitor's IP address
 
 The API needs the visitor's real address for the per-IP rate limits (#71) and
-the security log (#99). It reads it from `X-Forwarded-For`, trusting
-`TRUST_PROXY_HOPS` proxies back from itself (`trustedProxyHops`,
-`middleware/session.ts`). At the default of 1, the first deploy logged a `10.x`
-address for every request: Render puts more than one proxy in front. Its
-documentation doesn't say how many, and its proxy keeps any
-`X-Forwarded-For` a visitor sends, so the number has to be measured, not
-guessed. `session.test.ts` shows how each value plays out.
+the security log (#99). It reads it from `X-Forwarded-For`, skipping the
+proxies it trusts. At first (#136) it trusted a number of hops, set by
+`TRUST_PROXY_HOPS`. Render's documentation doesn't say how many proxies sit in
+front, and its proxy keeps any `X-Forwarded-For` a visitor sends, so the
+number was measured.
 
-For each value from 2 upward:
+**How it was measured,** on November 4, 2026: for each value, set it on
+`roomsync-api`, send a failed login with a forged header, once through the
+site and once straight to the API, and read `"ip"` on the `login_failed` lines
+in the API's logs:
 
-1. Set `TRUST_PROXY_HOPS` on `roomsync-api` and save, which redeploys it.
-2. Send a failed login with a forged header:
-   ```bash
-   curl -s -H 'Content-Type: application/json' -H 'X-Forwarded-For: 203.0.113.7' \
-     -d '{"email":"nobody@example.invalid","password":"x"}' \
-     https://roomsync-ykvd.onrender.com/api/auth/login
-   ```
-3. Find that request's `login_failed` line in the API's logs and read `"ip"`:
-   - **a `10.`, `172.16`–`172.31.` or `192.168.` address:** too few hops; try the next value.
-   - **`203.0.113.7`:** too many. The forged header was believed, so go back one.
-   - **anything else:** the visitor's real address. That's the value. Check it
-     against a request without the forged header, which should log the same
-     address.
+```bash
+curl -s -H 'Content-Type: application/json' -H 'X-Forwarded-For: 203.0.113.7' \
+  -d '{"email":"nobody@example.invalid","password":"x"}' \
+  https://roomsync-ykvd.onrender.com/api/auth/login      # or roomsync-api-1wjb…
+```
 
-**Result:** *to record here once measured.*
+**What it showed:**
+
+| Trusted hops | Straight to the API | Through the site's `/api` |
+|---|---|---|
+| 1 | Render `10.x` | Render `10.x` |
+| 2 | Cloudflare `104.23.x` | Render `10.x` |
+| 3 | **the visitor** | Cloudflare `104.23.x` |
+| 4 | **`203.0.113.7`, the forged one** | Cloudflare `104.23.x` |
+| 5 | | **the visitor** |
+
+Render's services sit behind Cloudflare, and the static site's rewrite runs
+on Cloudflare too, so a request through the site crosses Cloudflare and
+Render's proxies twice. **No single count works:** 3 leaves the site path on a
+Cloudflare address shared by many visitors, and 5 lets anyone calling the API
+directly choose their own address.
+
+**The fix (#141):** trust the proxies by address instead. In production the
+server trusts private addresses (Render's `10.x`) and Cloudflare's published
+ranges (`server/src/middleware/trusted-proxies.ts`), and takes the first
+address from the right that isn't one of them. That is the visitor on both
+paths, and a forged entry, which sits to the left of it, is never reached.
+`trusted-proxies.test.ts` replays both measured chains.
+
+- **Cloudflare's ranges** are copied from https://www.cloudflare.com/ips-v4
+  and https://www.cloudflare.com/ips-v6 (November 6, 2026), and re-checked at
+  each milestone (maintenance plan §2).
+- **Known gap:** a request sent from inside Cloudflare's network, such as a
+  Cloudflare Worker, has a trusted source address, so its own forged header
+  would be believed. Accepted for this project.
+- **To check after a deploy:** a forged login through the site and one
+  straight to the API should both log your own address, never `203.0.113.7`.
 
 ## 6. Before the live demo
 
@@ -201,4 +276,4 @@ changes, each for a reason found while deploying:
 |---|---|---|
 | Render PostgreSQL | **Neon**, free | Render's free PostgreSQL expires 30 days after it is created. One made on November 4 would have stopped on December 4, possibly during grading. Neon's free plan doesn't expire. The application didn't change: only `DATABASE_URL`. The Render database is no longer used |
 | The client as the #116 nginx container | **A Render Static Site** | A second free web service would also sleep, so a cold visit could wait for two wake-ups, and it would share the 750 instance hours. The static site never sleeps. The nginx image is still the local Docker Compose setup the TA can run (README) |
-| Deploy on every push | **Auto-deploy off** until #118 | A push to `main` should deploy only after CI passes |
+| Deploy on every push | **Auto-deploy off; CI deploys through deploy hooks** (#118) | A push to `main` deploys only after CI passes, and only the commit that passed |

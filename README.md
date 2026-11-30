@@ -248,7 +248,6 @@ the client needs no environment variables.
 | `LOGIN_MAX_FAILURES_PER_IP` | unset (20) | Optional. Wrong passwords allowed per IP address per window, across all accounts |
 | `REGISTER_MAX_PER_IP` | unset (10) | Optional. Registration attempts allowed per IP address per window |
 | `SECURITY_LOG` | unset | Optional. Security events (failed logins, rate limits, 403s, household 404s) are written to stdout as JSON lines, on by default and off under the test runners. `on` or `off` overrides that (`server/src/middleware/security-log.ts`, #99) |
-| `TRUST_PROXY_HOPS` | unset (1) | Production only. How many proxies in front of the server to trust when reading the visitor's IP from `X-Forwarded-For`, for the per-IP rate limits and the security log. It depends on the host, so it's measured there ([deployment.md](./docs/process/deployment.md) §5). A value other than a whole number from 1 to 5 stops the server from starting |
 | `TEST_DATABASE_URL` | `postgresql://roomsync:roomsync@localhost:5432/roomsync_test?schema=public` | Optional. The database `npm run test:integration` uses; the example value is also the default. Its name must end in `_test`, because every integration test empties it |
 
 `server/.env` is ignored by Git. Never commit a real secret.
@@ -345,7 +344,7 @@ First, that the API is up:
 
 ```bash
 curl http://localhost:4000/api/health
-# -> {"status":"ok","service":"roomsync-api"}
+# -> {"status":"ok","service":"roomsync-api","commit":null}
 ```
 
 With the Docker-only quick start, the same check goes through the client's
@@ -473,12 +472,12 @@ before-and-after evidence and the trade-offs are in
 
 Every suite, and what a passing run looks like at the `milestone-2` commit.
 All of them also run in CI on every pull request
-([Continuous integration](#continuous-integration)).
+([CI/CD](#cicd)).
 
 | Suite | Command | Needs | Expected |
 |---|---|---|---|
-| Server unit | `cd server && npx prisma generate && npm test` | Nothing running | `Tests 515 passed`, 0 failed |
-| Server coverage | `cd server && npm run test:coverage` | Nothing running | The same 515 pass, a coverage table prints, and every target in `vitest.config.ts` is met (the run fails if not) |
+| Server unit | `cd server && npx prisma generate && npm test` | Nothing running | `Tests 511 passed`, 0 failed |
+| Server coverage | `cd server && npm run test:coverage` | Nothing running | The same 511 pass, a coverage table prints, and every target in `vitest.config.ts` is met (the run fails if not) |
 | Server integration | `cd server && npm run test:integration` | `docker compose up -d db` | `Tests 38 passed` across 10 files, including the 500-expense timing check and the concurrent one-household-per-user check |
 | Client unit | `cd client && npm test` | Nothing running | `Tests 190 passed`, 0 failed, 16 files: the `lib` tests and the component tests |
 | Client coverage | `cd client && npm run test:coverage` | Nothing running | The same 190 pass and every target in `vitest.config.ts` is met |
@@ -555,16 +554,23 @@ invitations (`household`), expenses, balances and settlements (`money`), chores
 (`isolation`). The expected balances in `money.integration.test.ts` are worked
 out by hand in its comments.
 
-### Continuous integration
+### CI/CD
 
 [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) runs on every pull
-request and every push to `main`, on Node 20, as three jobs:
+request and every push to `main`, on Node 20, as three check jobs and, on
+`main` only, a deploy job:
 
 | Job | Steps |
 |---|---|
 | `server` | `npm ci`, `npx prisma generate`, `npm run typecheck`, `npm run lint`, `npm run test:coverage`, then uploads the coverage report as the `coverage-server` artifact |
 | `client` | `npm ci`, `npm run lint`, `npm run build` (which runs `tsc -b`), `npm run test:coverage`, then uploads the `coverage-client` artifact |
 | `integration` | A `postgres:16` service container, then `npm ci`, `npx prisma generate`, `npm run test:integration` |
+| `deploy` | Only on a push to `main`, and only once the other three pass. Deploys the API to Render at that commit, waits until `/api/health` reports the commit, then deploys the client and checks the public site ([details](./docs/process/deployment.md#3-deploying)) |
+
+**Deployment:** a failing check skips `deploy`, so a commit that fails CI
+never reaches https://roomsync-ykvd.onrender.com. Each deploy is listed on the
+repository's **Deployments** page under `production`. Deploys run one at a
+time, and a run on `main` is never cancelled by the next push.
 
 To reproduce a failing job locally, run the same steps in that directory. The
 server job sets a placeholder `DATABASE_URL`, because `prisma.config.ts` needs
