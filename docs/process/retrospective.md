@@ -216,12 +216,42 @@ point; answer any, all or none of them.*
 
 ### Orlando Rodriguez Valdez
 
-> *To write.* Some prompts:
-> - What was hardest technically, and what would you do the same way again?
-> - What did working with an AI coding agent change about how you built,
->   reviewed or tested things, and what did you have to check yourself?
-> - What did reviewing Agustin's work teach you that writing your own didn't?
-> - Which practice from this course would you use on your next project?
+**The hardest part was making money exact and permissions right at the same
+time.** Storing cents and basis points as integers was the easy decision; the
+work was everywhere it had to hold: remainder cents in every split, balances
+worked out on every read instead of stored, and overpaying refused under a
+lock so two payments at once can't both pass. #90 was the hardest single
+change, because "only the payer or recipient can record a payment" touched
+every layer, from the schema to what the Balances screen offers, and still
+left a gap: the payer can record a payment they never made. Review found that,
+not me.
+
+**What I'd do the same way again** is letting numbers decide what to fix.
+The metrics report found `ExpenseForm` at complexity 33, and it was down to 9
+the next day (#134). Coverage targets per area fail the build, so the money
+logic stayed near 100% without anyone having to remember to check it.
+
+**Working with an AI coding agent** changed how fast I could build, write
+tests and draft documents, and moved my work toward checking. Its code was
+usually right; what I had to catch was things that *sounded* right. Drafts
+included claims the record didn't support, and once a review comment flagged
+a problem that had already been fixed. So every number in my documents came
+from a command anyone can re-run (`scripts/metrics/`), and I checked the
+AI's statements against GitHub before they went in. The #90 record
+(`ai-assisted-workflow.md`) shows the same thing: the AI built what I asked
+for, and the question nobody asked was the one that mattered.
+
+**What reviewing Agustin's work taught me** is how to review something I
+can't run myself. I had no access to Render, so for the deployment (#136),
+the proxy fix (#141) and CD (#142), I couldn't try the change; I could only
+check what it claimed against what the live site reported. That's why I like
+the CD job waiting until `/api/health` reports the deployed commit: it turns
+"it deployed" into something a reviewer can check.
+
+**What I'd use on my next project:** measure from the first week. Coverage,
+complexity and review times showed patterns at Milestone 3 that had been
+there since Milestone 1, and a report that early would have changed how we
+worked, not just described it.
 
 ### Agustin Lemuz-Juarez
 
