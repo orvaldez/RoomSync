@@ -16,12 +16,31 @@ goes up with each release, and the API may still change between releases.
 | `v0.1.0` | Milestone 1: the MVP | `1eca04e`, tagged `milestone-1` |
 | `v0.2.0` | The end of Sprint 3 (October 14, 2026) | `d1aff59` |
 | `v0.3.0` | Milestone 2 | The commit tagged `milestone-2` |
+| `v1.0.0` | Milestone 3 | The commit tagged `milestone-3` |
 
 Every version is a GitHub release whose notes match its section below.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-29
+
+Milestone 3: RoomSync is deployed, at https://roomsync-ykvd.onrender.com, by a
+CD pipeline that runs after CI passes, with Docker images and Compose for
+running it locally. One feature, settlement permissions (#90), was built with
+a disclosed AI-assisted workflow. A security event log, the visitor's real IP
+behind the host's proxies, and the final reports: metrics, risk register and
+maintenance plan, retrospective and demonstration script. US-13 (removing a
+member) did not ship; the README lists it under Known limitations.
+
 ### Added
+
+- The final README for `v1.0.0`: the live site, a Known limitations section,
+  and the test counts at this release. A semester retrospective
+  (`docs/process/retrospective.md`), a live demonstration script
+  (`docs/process/demo-script.md`), and the Milestone 3 outcome in
+  `BACKLOG.md`: what shipped, and what left the scope and why. The metrics report gains
+  its `v1.0.0` measurements and Milestone 3's pull-request flow, and the risk
+  register what Milestone 3 showed (#143).
 
 - Milestone 3 planning: the Sprint 5 and Sprint 6 plan in `BACKLOG.md`, with
   owners, due dates and dependencies, and the process model's evidence from
@@ -95,6 +114,10 @@ Every version is a GitHub release whose notes match its section below.
   `created_by_user_id` to `expenses` and `settlements`; older records have no
   value, rather than a guessed one. Built with a disclosed AI-assisted
   workflow, recorded in `docs/process/ai-assisted-workflow.md` (#127).
+- The `v1.0.0` dependency audit: one new high advisory, in `effect` under the
+  Prisma CLI, accepted because no request can reach it and Prisma pins the
+  vulnerable version; the reasoning and when to revisit are in
+  `docs/security/dependency-audit.md` (#143).
 
 ## [0.3.0] - 2026-11-02
 
@@ -282,7 +305,8 @@ React through Express and Prisma to PostgreSQL.
   doesn't exist, so the API can't be used to discover other households (#40).
 - Invitation tokens are 32 random bytes (#51).
 
-[Unreleased]: https://github.com/orvaldez/RoomSync/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/orvaldez/RoomSync/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/orvaldez/RoomSync/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/orvaldez/RoomSync/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/orvaldez/RoomSync/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/orvaldez/RoomSync/releases/tag/v0.1.0

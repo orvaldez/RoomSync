@@ -192,26 +192,32 @@ then, the frequency is zero.
 The same question as deployment frequency, asked of the work before it could
 be deployed: how often did finished work reach `main`?
 
-| | Milestone 1 | Milestone 2 |
-|---|---|---|
-| Pull requests merged | 26 (Agustin 15, Orlando 11) | 28 (Agustin 15, Orlando 13) |
-| Approved by the other member | 17 of 26 | **28 of 28** |
-| Merged by their own author | 4 (#35, #41, #50, #52) | **0** |
-| Open → first review, median | 1.3 h | 0.8 h |
-| Open → merge, median | 2.3 h | 0.8 h |
-| Open → merge, slowest tenth | 9.7 days or more | **20.9 days** or more |
-| Days with at least one merge | 6 | 4 |
-| Merged in the last 3 days before the due date | 22 of 26 (85%) | 14 of 28 (50%), all on the due date |
+| | Milestone 1 | Milestone 2 | Milestone 3 |
+|---|---|---|---|
+| Pull requests merged | 26 (Agustin 15, Orlando 11) | 28 (Agustin 15, Orlando 13) | 17 (Orlando 12, Agustin 5), plus this release's |
+| Approved by the other member | 17 of 26 | **28 of 28** | **17 of 17** |
+| Merged by their own author | 4 (#35, #41, #50, #52) | **0** | 4 (#131; #138 to #140, by agreement after approval) |
+| Open → first review, median | 1.3 h | 0.8 h | 2.7 h |
+| Open → merge, median | 2.3 h | 0.8 h | 3.4 h |
+| Open → merge, slowest tenth | 9.7 days or more | **20.9 days** or more | 5.8 days or more |
+| Days with at least one merge | 6 | 4 | 3 (November 4, 11 and 29) |
+| Merged in the last 3 days before the due date | 22 of 26 (85%) | 14 of 28 (50%), all on the due date | 2 of 17 (#141, #142), plus the release |
+
+Milestone 3 counts the pull requests merged after `milestone-2` up to the
+release pull request, which is tagged `milestone-3` itself.
 
 Merged pull requests per week:
 
 ```mermaid
 xychart-beta
-    title "Pull requests merged to main, per week, to milestone-2"
-    x-axis ["Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2"]
-    y-axis "Merged" 0 --> 25
-    bar [1, 3, 22, 13, 1, 0, 0, 14]
+    title "Pull requests merged to main, per week"
+    x-axis ["Sep 14", "Sep 21", "Sep 28", "Oct 5", "Oct 12", "Oct 19", "Oct 26", "Nov 2", "Nov 9", "Nov 16", "Nov 23"]
+    y-axis "Merged" 0 --> 30
+    bar [1, 3, 22, 13, 1, 0, 0, 26, 3, 0, 2]
 ```
+
+The week of November 2 holds both Milestone 2's due-date merges (14) and
+Milestone 3's first burst (12).
 
 **What it shows**
 - **Review became universal.** In Milestone 1, 4 pull requests merged without
@@ -224,6 +230,12 @@ xychart-beta
   end: the week of September 28, and the due date on November 2, after two
   weeks with nothing merged. That is the pattern behind the risk register's
   risks 2 and 16.
+- **Milestone 3 front-loaded instead,** which is what its working rules asked
+  for: 12 of its 17 merged in the first three days. Then nothing merged
+  between November 12 and November 28, while one member was away (risk
+  register, risk 3), and the last two, deployment and CD, the day before the
+  due date. Review itself stayed fast: every pull request was approved within
+  a day.
 
 ## 5. Method
 

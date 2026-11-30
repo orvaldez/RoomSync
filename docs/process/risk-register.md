@@ -134,8 +134,8 @@ shared.
   the work along the proposal's §10 (`BACKLOG.md`).
 - **Milestone 3: occurred.** Of the pull requests merged between
   `milestone-2` and the submission, Orlando authored 12 (#126 to #130, #132 to
-  #135, #138 to #140) and Agustin 3 (#131, #136, #137), with #141 and #142
-  opened on November 29 (`BACKLOG.md`, Milestone 3 outcome). The plan's split
+  #135, #138 to #140) and Agustin 5 (#131, #136, #137, and #141 and #142 on
+  November 29) (metrics §4; `BACKLOG.md`, Milestone 3 outcome). The plan's split
   was even; the outcome wasn't, because of risk 3. The rebalancing the
   proposal names, at the next sprint boundary, didn't happen: at the Sprint 6
   boundary (November 16), #74 was still assigned to Agustin and not started.

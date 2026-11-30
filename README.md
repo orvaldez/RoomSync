@@ -470,14 +470,14 @@ before-and-after evidence and the trade-offs are in
 
 ### Tests
 
-Every suite, and what a passing run looks like at the `milestone-2` commit.
+Every suite, and what a passing run looks like at `v1.0.0`.
 All of them also run in CI on every pull request
 ([CI/CD](#cicd)).
 
 | Suite | Command | Needs | Expected |
 |---|---|---|---|
-| Server unit | `cd server && npx prisma generate && npm test` | Nothing running | `Tests 511 passed`, 0 failed |
-| Server coverage | `cd server && npm run test:coverage` | Nothing running | The same 511 pass, a coverage table prints, and every target in `vitest.config.ts` is met (the run fails if not) |
+| Server unit | `cd server && npx prisma generate && npm test` | Nothing running | `Tests 514 passed`, 0 failed |
+| Server coverage | `cd server && npm run test:coverage` | Nothing running | The same 514 pass, a coverage table prints, and every target in `vitest.config.ts` is met (the run fails if not) |
 | Server integration | `cd server && npm run test:integration` | `docker compose up -d db` | `Tests 38 passed` across 10 files, including the 500-expense timing check and the concurrent one-household-per-user check |
 | Client unit | `cd client && npm test` | Nothing running | `Tests 190 passed`, 0 failed, 16 files: the `lib` tests and the component tests |
 | Client coverage | `cd client && npm run test:coverage` | Nothing running | The same 190 pass and every target in `vitest.config.ts` is met |

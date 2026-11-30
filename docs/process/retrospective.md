@@ -20,9 +20,9 @@ retrospective notes from each sprint boundary.
 | Due | Tagged September 2 | September 30 | November 2 | November 30 |
 | Tag | `milestone-0` | `milestone-1` / `v0.1.0` | `milestone-2` / `v0.3.0` | `milestone-3` / `v1.0.0` |
 | User stories done | — | US-01 to US-10 | US-11, US-12, US-14 | None new; #90 (settlement permissions); US-13 dropped |
-| Pull requests merged | — | 26 | 27 | TBD-V1 |
-| Automated tests | 0 | 499 | 673 | TBD-V1 |
-| Reviewed by the other member | — | 17 of 26 | 27 of 27 | TBD-V1 |
+| Pull requests merged | — | 26 | 27 | 17, plus the release |
+| Automated tests | 0 | 499 | 673 | 742 |
+| Reviewed by the other member | — | 17 of 26 | 27 of 27 | 17 of 17 |
 
 ## 2. Milestone by milestone
 
@@ -135,7 +135,7 @@ retrospective notes from each sprint boundary.
     requests (#138 to #140) waited six days to merge because the rule said
     the other member merges, and the other member was away.
   - **The workload split ended uneven:** of the pull requests in this
-    milestone, Orlando wrote TBD-V1 and Agustin TBD-V1.
+    milestone, Orlando wrote 12 and Agustin 5 (metrics §4).
 - **What the rules changed, and what they didn't** (`BACKLOG.md`, Milestone
   3 outcome): deploying early and reviewing within a day held, and the first
   week shows what that looks like. The rules assumed both members were
