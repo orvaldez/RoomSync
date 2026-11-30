@@ -20,9 +20,9 @@ retrospective notes from each sprint boundary.
 | Due | Tagged September 2 | September 30 | November 2 | November 30 |
 | Tag | `milestone-0` | `milestone-1` / `v0.1.0` | `milestone-2` / `v0.3.0` | `milestone-3` / `v1.0.0` |
 | User stories done | — | US-01 to US-10 | US-11, US-12, US-14 | None new; #90 (settlement permissions); US-13 dropped |
-| Pull requests merged | — | 26 | 27 | 17, plus the release |
+| Pull requests merged | — | 26 | 28 | 17, plus the release |
 | Automated tests | 0 | 499 | 673 | 742 |
-| Reviewed by the other member | — | 17 of 26 | 27 of 27 | 17 of 17 |
+| Reviewed by the other member | — | 17 of 26 | 28 of 28 | 17 of 17 |
 
 ## 2. Milestone by milestone
 
@@ -67,7 +67,7 @@ retrospective notes from each sprint boundary.
     component tests, coverage targets, CI with required checks, a threat
     model, an OWASP review, rate limiting with before-and-after evidence, and
     three tagged releases.
-  - **Review became universal.** 27 of 27 pull requests were approved by the
+  - **Review became universal.** 28 of 28 pull requests were approved by the
     other member, and none was merged by its author (metrics §4).
   - **The checks caught real defects before release:**
     - **the fresh-clone check:** a walkthrough step that couldn't be followed

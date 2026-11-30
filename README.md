@@ -17,7 +17,8 @@ Development course project.
 
 **Milestone 3 (Deploy) is complete, submitted November 30, 2026.** The
 submitted version is the commit tagged **`milestone-3`**, released as
-**`v1.0.0`** ([CHANGELOG.md](./CHANGELOG.md)).
+**`v1.0`** (the same commit is also tagged `v1.0.0`;
+[CHANGELOG.md](./CHANGELOG.md)).
 
 **Live at https://roomsync-ykvd.onrender.com**, deployed from `main` by CD
 after every check passes ([deployment.md](./docs/process/deployment.md)).
@@ -73,10 +74,12 @@ https://roomsync-ykvd.onrender.com runs `main` on Render's and Neon's free
 plans.
 - **The first request after 15 minutes without visitors takes about 30
   seconds** while the server wakes up; after that it's normal.
-- **To try it,** register an account, or sign in as one of the demo accounts
-  in [Seed data](#seed-data) if the demo household has been created there
-  ([deployment.md](./docs/process/deployment.md) §7). The
-  [walkthrough](#verifying) works the same on the live site as locally.
+- **To try it,** sign in as one of the demo accounts in
+  [Seed data](#seed-data), password `roomsync123`: the demo household was
+  created on the live site on November 29
+  ([deployment.md](./docs/process/deployment.md) §7). Or register an account
+  of your own. The [walkthrough](#verifying) works the same on the live site
+  as locally.
 - Everything about how it's deployed is in
   [deployment.md](./docs/process/deployment.md).
 

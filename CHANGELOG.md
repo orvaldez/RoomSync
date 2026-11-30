@@ -16,13 +16,13 @@ goes up with each release, and the API may still change between releases.
 | `v0.1.0` | Milestone 1: the MVP | `1eca04e`, tagged `milestone-1` |
 | `v0.2.0` | The end of Sprint 3 (October 14, 2026) | `d1aff59` |
 | `v0.3.0` | Milestone 2 | The commit tagged `milestone-2` |
-| `v1.0.0` | Milestone 3 | The commit tagged `milestone-3` |
+| `v1.0.0` | Milestone 3 | The commit tagged `milestone-3`, also tagged `v1.0`, the name the rubric uses |
 
 Every version is a GitHub release whose notes match its section below.
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-11-29
+## [1.0.0] - 2026-11-30
 
 Milestone 3: RoomSync is deployed, at https://roomsync-ykvd.onrender.com, by a
 CD pipeline that runs after CI passes, with Docker images and Compose for
