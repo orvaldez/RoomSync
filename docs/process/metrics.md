@@ -174,18 +174,39 @@ were superseded.
 
 ## 3. Deployment frequency
 
-**To complete once CD runs (#118).** The application isn't deployed yet: the
-first deployment is due November 10 (#117), and CD is due November 12. Until
-then, the frequency is zero.
+**How it is measured:**
+- **Deployments per week:** the successful runs of the CD `deploy` job on
+  `main`, each recorded as a GitHub deployment to the `production`
+  environment (`gh api "repos/orvaldez/RoomSync/deployments?environment=production"`).
+- **Failed deployments:** `deploy` runs that failed, including ones whose new
+  version never reported its commit on `/api/health`.
+- **Lead time:** from a pull request's merge to the API serving its commit.
 
-**What will be measured, and how:**
-- **Deployments per week:** the successful runs of the CD deploy job on
-  `main`, from the first deployment to `v1.0.0`, counted per week as in §4's
-  chart.
-- **Failed deployments:** deploy-job runs that failed, or deployed and then
-  failed the health check.
-- **Lead time:** from a pull request's merge to its deployment, which CD
-  should make minutes, not days.
+**Two periods.** The application went live on **November 4** (#136), but CD
+only merged on **November 29** (#142), seventeen days after its target.
+
+| Period | How `main` reached production | Deployments | Failed |
+|---|---|---|---|
+| November 4 to 29 | By hand, from Render's dashboard (`deployment.md` §3) | Not counted: Render's deploy history isn't in the repository, and a manual deploy isn't tied to a CI run | — |
+| From November 29 | The CD `deploy` job, after `server`, `client` and `integration` pass | **1** (`68fdb14`, #142 itself), plus the `v1.0.0` release's own | **0** |
+
+**The first CD deployment, measured:** #142 merged at 00:05:02 UTC on
+November 30 (the evening of November 29 in Central time). CI's three jobs
+passed, `deploy` started at 00:07:37 and finished at 00:08:42, and
+`/api/health` then reported `68fdb14`. **Lead time: 3 minutes 40 seconds**
+from merge to the API serving it. The client's static site followed about 90
+seconds later: the job starts its build but doesn't wait for it, so its last
+check can still see the previous client. The gate had already been shown working on
+a throwaway branch: a failing `server` job skipped `deploy`
+([run 46322775375](https://github.com/orvaldez/RoomSync/actions/runs/46322775375),
+`deployment.md` §3).
+
+**What it shows:** one deployment can't make a weekly frequency, and this
+report doesn't pretend otherwise. What the first run does show is the
+property CD is for: a merge reaches production in minutes, only after every
+check passes, at exactly the commit that passed. Before it, deploying waited
+on the one member with access to Render: on November 18, the live client
+still lacked #140's change, merged a week earlier (risk register, risk 3).
 
 ## 4. How work flowed
 
@@ -289,5 +310,10 @@ Everything above can be re-measured from the repository. The scripts are in
 - **The process metric moved the most.** Self-merges went from 4 to 0, and
   approval from 65% to 100%, once branch protection made review mandatory.
   The remaining problem is timing, not coverage of review: work waited, then
-  merged all at once. Milestone 3's working rules target exactly that, and
-  §3 and §4 will show whether they worked.
+  merged all at once.
+- **Milestone 3's rules fixed review speed, not availability.** Every pull
+  request was approved within a day, and most of the milestone's work merged
+  in its first three days, the opposite of Milestone 2. But the metrics that
+  depend on both members being present, merges per week and deployment
+  frequency, stopped for three weeks when one member was away. A process for
+  two people needs a rule for when there's one.
