@@ -266,8 +266,7 @@ Remove-Item Env:DATABASE_URL
   against Neon restores it; real accounts registered on the site are separate.
 
 **Status:** run on November 29, 2026, from Agustin's laptop: `Seeded
-"Apartment 41": 4 members, 5 expenses, 2 settlements, 7 chores.` Signing in
-as `orlando@roomsync.test` on the live site shows the household. A demo
+"Apartment 41": 4 members, 5 expenses, 2 settlements, 7 chores.` A demo
 recording changes this data; the demo script says how to reset it.
 
 ## 8. Differences from the proposal
