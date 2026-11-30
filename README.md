@@ -550,6 +550,7 @@ docker compose down -v        # also deletes the database volume, for a clean st
 - [Risk register](./docs/process/risk-register.md) and
   [maintenance and support plan](./docs/process/maintenance-plan.md)
 - [Deployment: Render and Neon, every setting, measured free-tier limits](./docs/process/deployment.md)
+- [Milestone 3 demonstration script](./docs/process/demo-script.md): who presents what, the accounts and data, timings, and the rehearsal
 - [ADR-001: Architecture](./docs/architecture/adr-001-modular-monolith.md), with
   [its layering enforced by lint](./docs/architecture/layering-lint.md)
 - [Use case specifications](./docs/requirements/use-cases.md)

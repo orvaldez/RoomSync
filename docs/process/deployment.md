@@ -265,7 +265,7 @@ Remove-Item Env:DATABASE_URL
   TA needs known accounts. Re-running the seed after `prisma migrate reset`
   against Neon restores it; real accounts registered on the site are separate.
 
-**Status:** not run yet. Before the submission (#125).
+**Status:** not run yet. Run it before rehearsing the demo (#124); the demo script, [`demo-script.md`](./demo-script.md) §1, also says how to reset it between takes.
 
 ## 8. Differences from the proposal
 
