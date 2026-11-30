@@ -12,10 +12,11 @@ on:
 permissions:
   contents: read
 
-# A new push to the same branch cancels the run it supersedes.
+# On a pull request, a new push cancels the run it supersedes. On main it
+# doesn't: a cancelled run would cancel its deploy, possibly halfway (#118).
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   server:
@@ -93,10 +94,15 @@ jobs:
         working-directory: server
     services:
       postgres:
-        # The official Docker Hub image, pulled from Amazon's public mirror.
-        # Docker Hub rate-limits anonymous pulls from GitHub's shared runners,
-        # which failed this job on main on October 9, 2026.
-        image: public.ecr.aws/docker/library/postgres:16
+        # The official Docker Hub image, pulled from Google's public mirror of
+        # Docker Hub. Docker Hub rate-limits anonymous pulls from GitHub's
+        # shared runners (this job failed on main on October 9, 2026), and
+        # Amazon's mirror, used since #89, refused it four times on
+        # November 29, 2026 ("Data limit exceeded"). Since deploy needs this
+        # job (#118), a refused pull would also hold up a deploy. If this
+        # mirror fails too, public.ecr.aws/docker/library/postgres:16 is the
+        # same image.
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_USER: roomsync
           POSTGRES_PASSWORD: roomsync
@@ -123,3 +129,74 @@ jobs:
       - run: npm ci
       - run: npx prisma generate
       - run: npm run test:integration
+
+  # Continuous deployment (#118): a push to main deploys to Render only after
+  # all three jobs above pass; a failure in any of them skips this job. Each
+  # service is deployed at this run's exact commit (the hook's `ref`), never
+  # "the latest on main", so a commit that hasn't passed CI can't go out.
+  # Auto-Deploy is off on both Render services, so this is the only way main
+  # reaches production (docs/process/deployment.md §3). Every run of this job
+  # is a GitHub deployment to the `production` environment, which the metrics
+  # report counts (#121).
+  deploy:
+    needs: [server, client, integration]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # The API's Docker build and a cold start take most of this.
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://roomsync-ykvd.onrender.com
+    # One deploy at a time, in order; a queued one waits rather than cancels.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      SITE_URL: https://roomsync-ykvd.onrender.com
+      API_URL: https://roomsync-api-1wjb.onrender.com
+    steps:
+      # The API first: it applies pending migrations as it starts, and the
+      # new client may need them.
+      - name: Deploy the API at this commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_API }}
+        run: |
+          test -n "$HOOK" || { echo "::error::The RENDER_DEPLOY_HOOK_API secret is not set"; exit 1; }
+          curl -fsS -X POST "$HOOK&ref=$GITHUB_SHA"
+          echo
+
+      # /api/health reports the commit Render deployed (RENDER_GIT_COMMIT).
+      # The old version answers until the new one is live, so a 200 alone
+      # proves nothing: wait for this commit, or fail after 20 minutes.
+      - name: Wait for the API to serve this commit
+        run: |
+          deadline=$((SECONDS + 1200))
+          while :; do
+            live=$(curl -fsS --max-time 60 "$API_URL/api/health" | jq -r '.commit // "unknown"' || echo "no answer")
+            if [ "$live" = "$GITHUB_SHA" ]; then
+              echo "The API is serving $GITHUB_SHA."
+              break
+            fi
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::After 20 minutes the API still serves $live, not $GITHUB_SHA. Check the deploy's logs in Render."
+              exit 1
+            fi
+            echo "Live: $live. Waiting..."
+            sleep 20
+          done
+
+      - name: Deploy the client at this commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_CLIENT }}
+        run: |
+          test -n "$HOOK" || { echo "::error::The RENDER_DEPLOY_HOOK_CLIENT secret is not set"; exit 1; }
+          curl -fsS -X POST "$HOOK&ref=$GITHUB_SHA"
+          echo
+
+      # Through the site's /api rewrite, as a browser reaches it.
+      - name: Check the public site
+        run: |
+          curl -fsS --max-time 60 -o /dev/null "$SITE_URL/"
+          curl -fsS --max-time 60 "$SITE_URL/api/health"
+          echo
+          echo "Deployed \`$GITHUB_SHA\` to $SITE_URL" >> "$GITHUB_STEP_SUMMARY"

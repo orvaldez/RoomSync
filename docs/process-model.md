@@ -176,6 +176,12 @@ enforced by mechanisms rather than intentions:
   October 2026). Since October 7, 2026, its `server`, `client` and `integration` jobs
   are required status checks on `main`, so a pull request whose checks fail can't merge.
   That is the point at which enforcement moves from human review to automation.
+- **Continuous deployment**, since #118: after a merge, the same workflow deploys `main`
+  to Render, but only once all three jobs pass on the merged commit, and only that
+  commit. It then waits until the live API reports that commit before it deploys the
+  client. Auto-deploy is off in Render, so a commit that fails CI never reaches
+  production, and every release to users is a recorded run
+  ([`docs/process/deployment.md`](./process/deployment.md) §3).
 
 ## 6. Evidence from Sprint 1
 

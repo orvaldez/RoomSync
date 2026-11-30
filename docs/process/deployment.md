@@ -47,7 +47,8 @@ nothing in Render has access to the repository beyond what anyone has.
 | Dockerfile Path | `server/Dockerfile` | |
 | Docker Command / Pre-Deploy Command | empty | The image's own command runs `prisma migrate deploy`, then the server. Pre-deploy is a paid feature anyway |
 | Health Check Path | `/api/health` | It doesn't query the database, so Render's checks don't keep Neon awake |
-| Auto-Deploy | **Off** | Until #118 deploys from CI, only after the checks pass |
+| Auto-Deploy | **Off** | CI deploys it, only after the checks pass (§3, #118) |
+| Deploy Hook | Copied into GitHub as `RENDER_DEPLOY_HOOK_API` (§3) | A secret: anyone with the URL can deploy |
 | Instance type | Free | |
 
 Environment variables:
@@ -70,6 +71,7 @@ Environment variables:
 | Build Command | `npm ci && npm run build` |
 | Publish Directory | `dist` |
 | Auto-Deploy | **Off**, as for the API |
+| Deploy Hook | Copied into GitHub as `RENDER_DEPLOY_HOOK_CLIENT` (§3) |
 | Environment | `NODE_VERSION` = `20`, the version CI builds with |
 
 Redirects and rewrites, **in this order**:
@@ -86,8 +88,58 @@ No other Neon service (storage, functions, auth) is used.
 
 ## 3. Deploying
 
-**Until #118:** in Render, **Manual Deploy → Deploy latest commit**, on
-`roomsync-api` first, then on `roomsync`, if the client changed. On start, the
+**Continuous deployment (#118):** every push to `main` deploys, but only after
+CI's `server`, `client` and `integration` jobs pass. The `deploy` job in
+[`ci.yml`](../../.github/workflows/ci.yml) then:
+
+1. Calls `roomsync-api`'s deploy hook with `ref` set to the run's commit, so
+   Render builds exactly the commit that passed, never a newer one.
+2. Polls `/api/health` until its `commit` (Render's `RENDER_GIT_COMMIT`) is
+   that commit, for up to 20 minutes. The old version answers until the new one
+   is live, so a plain `200` would prove nothing. The job fails if the commit
+   never appears.
+3. Calls `roomsync`'s deploy hook at the same commit.
+4. Loads the site and `/api/health` through the site's rewrite.
+
+A failing check skips the job, so nothing deploys. Each run is a GitHub
+deployment to the `production` environment (the repository's
+**Deployments** page), which is what the metrics report counts. Deploys run one
+at a time, in order. The API always deploys first, because it applies pending
+migrations as it starts, and the new client may need them.
+
+**Evidence that a failing check stops the deploy** (November 29, 2026,
+[run 46322775375](https://github.com/orvaldez/RoomSync/actions/runs/46322775375),
+attempt 2). It ran on the throwaway branch `evidence/cd-skips-on-failure`
+(commit `60d8ec8`), which was never merged and is now deleted. That branch:
+
+- ran the workflow on its own pushes and treated itself as `main` in the
+  `deploy` job's `if`, so only `needs` could stop the job
+- added a test that fails on purpose
+- replaced the `deploy` job's steps with a single `echo`, with no hooks, no
+  secrets and no `production` environment, so even a mistake couldn't deploy
+
+| Job | Result |
+|---|---|
+| `server` | **failure**: `expected 'this commit' to be 'deployed'`, the deliberate test |
+| `client` | success |
+| `integration` | success |
+| `deploy` | **skipped** |
+
+Attempt 1 is the same, except that `integration` also failed: Amazon's public
+registry refused the Postgres image ("Data limit exceeded"), so it was re-run.
+GitHub deletes run logs after 90 days, so this table is the lasting record.
+
+**The two secrets:** in Render, each service's **Settings → Deploy Hook**.
+In GitHub, **Settings → Secrets and variables → Actions → Repository
+secrets**: `RENDER_DEPLOY_HOOK_API` and `RENDER_DEPLOY_HOOK_CLIENT`. Each is
+the hook URL exactly as Render shows it. The job adds `&ref=<commit>` itself. If a hook
+leaks, regenerate it in Render and update the secret. They are repository
+secrets, not `production` environment secrets: with both members able to push,
+an environment only narrows who can read them if it also limits deployments to
+`main`. Moving them there later needs no workflow change.
+
+**Deploying by hand**, when CI can't: in Render, **Manual Deploy → Deploy
+latest commit**, on `roomsync-api` first, then on `roomsync`. On start, the
 API applies any pending migrations, then listens. A successful API deploy logs
 `All migrations have been successfully applied.` (or
 `No pending migrations to apply.`) and then
@@ -224,4 +276,4 @@ changes, each for a reason found while deploying:
 |---|---|---|
 | Render PostgreSQL | **Neon**, free | Render's free PostgreSQL expires 30 days after it is created. One made on November 4 would have stopped on December 4, possibly during grading. Neon's free plan doesn't expire. The application didn't change: only `DATABASE_URL`. The Render database is no longer used |
 | The client as the #116 nginx container | **A Render Static Site** | A second free web service would also sleep, so a cold visit could wait for two wake-ups, and it would share the 750 instance hours. The static site never sleeps. The nginx image is still the local Docker Compose setup the TA can run (README) |
-| Deploy on every push | **Auto-deploy off** until #118 | A push to `main` should deploy only after CI passes |
+| Deploy on every push | **Auto-deploy off; CI deploys through deploy hooks** (#118) | A push to `main` deploys only after CI passes, and only the commit that passed |

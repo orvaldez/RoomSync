@@ -46,7 +46,7 @@ shared.
 | 17 | A release or merge lands on the wrong commit or branch | Process | Medium | Medium | Both | **Occurred** twice; new rules |
 | 18 | The test toolchain can't be upgraded on one machine | Technical | Certain | Low | Both | **Accepted** |
 | 19 | AI-generated changes merged without being understood | Process | Medium | High | Both | **Mitigated** |
-| 20 | A production secret leaks | Security | Low | High | Agustin | **Mitigated** (#117); deploy hook in #118 |
+| 20 | A production secret leaks | Security | Low | High | Agustin | **Mitigated** (#117, #118) |
 | 21 | Rate limits reset or split when the server restarts or scales | Security | Medium | Low | Agustin | **Accepted** |
 | 22 | Security events go unnoticed | Security | Medium | Medium | Orlando | **Mitigated** (#99) |
 
@@ -327,7 +327,7 @@ shared.
 ### 20. A production secret leaks
 
 - **Cause:** deployment adds secrets: `SESSION_SECRET`, `DATABASE_URL`, and the
-  Render deploy hook CD will call.
+  two Render deploy hooks CD calls.
 - **Mitigation:** secrets live only in Render's and GitHub's secret settings,
   never in the repository or a pull request (`BACKLOG.md`, working rules).
   `.env` is ignored by Git. The server refuses to start in production with the
@@ -336,8 +336,13 @@ shared.
 - **What happened:** since #117, `SESSION_SECRET` (generated in Render) and
   `DATABASE_URL` (Neon's) exist only in Render's environment settings. Neither
   went through the repository, a pull request or a chat. Rotating the database
-  password is in the maintenance plan §6.
-- **Status:** **Mitigated** for these two. The deploy hook arrives with #118.
+  password is in the maintenance plan §6. Since #118, the two deploy hooks are
+  GitHub Actions repository secrets, copied from Render. Pull requests from
+  forks don't receive them.
+  The workflow never prints them, and GitHub masks them in logs. A leaked hook
+  can deploy only commits already in the repository. Regenerating one is also
+  in the maintenance plan §6.
+- **Status:** **Mitigated**.
 
 ### 21. Rate limits reset or split when the server restarts or scales
 
