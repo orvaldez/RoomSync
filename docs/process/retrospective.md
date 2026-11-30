@@ -225,8 +225,43 @@ point; answer any, all or none of them.*
 
 ### Agustin Lemuz-Juarez
 
-> *To write.* Some prompts:
-> - What was hardest technically, and what would you do the same way again?
-> - What did owning CI, containers and deployment teach you?
-> - What did reviewing Orlando's work teach you that writing your own didn't?
-> - Which practice from this course would you use on your next project?
+**The hardest part was what only showed up in production.** Everything I owned
+worked locally and in CI before it worked on Render. Behind Render's and
+Cloudflare's proxies, the login rate limit (#88) couldn't tell visitors apart,
+and no hop count fixed it, because the chain isn't the same length on every
+request; the fix was to trust the proxies by address (#141). Render's free
+database would have expired after 30 days, so the data moved to Neon. Even
+CI's database image failed for reasons that had nothing to do with our code,
+first Docker Hub's pull limit (#89), then Amazon's mirror's data limit (#142).
+In the code itself, the hardest bug was the race that let one user join two
+households (#111): every test passed one request at a time, and only a test
+sending them together showed it.
+
+**What I'd do the same way again** is making the rules check themselves
+instead of relying on us to remember. ADR-001's layering is enforced by lint
+(#84), every pull request has to pass all three CI jobs, and the CD job waits
+until `/api/health` reports the commit it deployed (#142). A `200` only proves
+that *something* is running.
+
+**What owning CI, containers and deployment taught me** is that a pipeline is
+only as available as the person with the keys. I set up Render, Neon and the
+deploy hooks on my own account and never shared access, so no one else could
+deploy or pick up that work. The fix isn't a better pipeline: it's both names
+on every account from the first day.
+
+**What reviewing Orlando's work taught me** is to review the design, not just
+the diff. In #127, the AI-assisted settlement rule, the code was right and I'd
+have approved it as it was. What was wrong was the threat model saying the
+risk was closed, when the payer can still record a payment they never made.
+Neither the AI nor Orlando had raised it (`ai-assisted-workflow.md`,
+entry 11). Checking the facts in his documents against the repository, like
+the pull request counts in the metrics report (#129) and the risk register's
+dates (#128), taught me the same thing from another side: a number in a report
+is a claim, and someone has to check it. My reviews were written with Claude
+Code and checked by me, as the AI record says. Deciding what to question was
+the part I had to bring.
+
+**What I'd use on my next project:** deploy in the first week, and merge the
+day a pull request is approved. Deploying on November 4 is why every
+production-only problem came up with weeks to spare, and almost every incident
+of the semester came from merging in a burst at the end.
