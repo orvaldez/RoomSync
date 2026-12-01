@@ -18,7 +18,8 @@ Definition of Done at the bottom of this file.
 Sprint 1 closed on September 16, 2026, and Sprint 2 on September 30, 2026,
 with Milestone 1. Sprint 3 closed on October 14 and Sprint 4 on November 2,
 with Milestone 2. Sprint 5 runs to November 16 and Sprint 6 to November 30,
-with Milestone 3. This file was last updated on November 3, 2026.
+with Milestone 3. This file was last updated on November 29, 2026, for the
+Milestone 3 submission.
 
 ## Milestone 1 — MVP (done)
 
@@ -47,7 +48,7 @@ was P1 in Milestone 1 and is P0 here.
 | US-11 | As a household member, I want to view past expenses, settlements, and chores so that I can check what a charge was for, confirm a debt was paid, or confirm a task was completed. | History | P0 | Orlando | Sprint 3 | #23 | Done |
 | US-12 | As a household member, I want to correct or delete an expense that was entered wrong, so that balances reflect what was actually spent. | Expense | P0 | Orlando | Sprint 4 | #60 | Done |
 | US-14 | As a household owner, I want to revoke an invitation link I no longer want used, so that a link shared by mistake can't add someone to my household. | Household | P0 | Agustin | Sprint 4 | #75 | Done |
-| US-13 | As a household owner, I want to remove a roommate who has moved out, and as a member, I want to leave a household, so that the member list reflects who actually lives there. | Household | P1 | Agustin | Sprint 6 | #74 | Not started; moved to Milestone 3 |
+| US-13 | As a household owner, I want to remove a roommate who has moved out, and as a member, I want to leave a household, so that the member list reflects who actually lives there. | Household | P1 | Agustin | Sprint 6 | #74 | Not started; moved to Milestone 3, then out of scope (see the Milestone 3 outcome) |
 
 ## Sprint 1 outcome
 
@@ -223,6 +224,49 @@ These keep Milestone 2's rules and add what its last week taught.
   repository or in a pull request.
 - **P1 work not done by November 27** is listed under Known limitations in the
   README rather than holding up the submission.
+
+## Milestone 3 outcome
+
+Every P0 item is Done. Six P1 items are not, and leave the course's scope
+under the last working rule above: none had started by November 27. The
+submitted version is `milestone-3` / `v1.0.0`.
+
+| Issue | Work | Owner | Outcome |
+|---|---|---|---|
+| #116 | Containerize; Compose runs all three | Agustin | **Done** (#131), November 4 |
+| #117 | Deploy to Render at a public URL | Agustin | **Done** (#136, #141). Live November 4, six days early; the proxy follow-up landed November 29 |
+| #118 | CD pipeline | Agustin | **Done** (#142), November 29, seventeen days after its target |
+| #90 | Settlements recorded only by the payer or recipient (AI-assisted) | Orlando | **Done** (#127) |
+| #119 | Record of the AI-assisted workflow | Orlando | **Done** (#127, #135) |
+| #120 | Risk register and maintenance plan | Orlando | **Done** (#128, then updated for the submission) |
+| #121 | Metrics report | Orlando | **Done** (#129, then updated for the submission) |
+| #123 | Semester retrospective | Both | **Done** for the submission |
+| #122 | Final README | Orlando | **Done** for the submission |
+| #124 | Demonstration script | Both | **Done** for the submission |
+| #125 | Submission and `v1.0.0` | Both | **Done** with the release |
+| #99 | Log security events | Orlando | **Done** (#130, #139) |
+| #74 | US-13: remove a member or leave a household | Agustin | **Out of scope.** Not started by the freeze. The README lists it under Known limitations |
+| #100 | Dependabot; Actions pinned to SHAs | Agustin | **Out of scope.** Not started. `npm audit` by hand at every milestone covers the gap (`maintenance-plan.md` §2) |
+| #102 | Security headers and a CSP for the client | Agustin | **Out of scope.** Not started. The API sends its headers (#103); the static client doesn't yet |
+| #109 | Crowded wrapped headings on phones | Agustin | **Out of scope.** Not started. Cosmetic; listed under Known limitations |
+| #101 | Move off Vitest 2 | Unassigned | **Out of scope.** The 19 advisories are in development tools only (`dependency-audit.md`) |
+| #93 | US-15: recurring chores | — | Stays in the future-features list, as planned |
+
+Beyond the plan: refactoring the most complex function the metrics found
+(#134), component tests for History and the expense detail (#133), two
+dependency advisories fixed (#132), and the header linking home (#140).
+
+**How the working rules held:**
+- **Deploy early: kept.** Live on November 4.
+- **Review within one working day: kept for reviewing, not for merging.**
+  Every pull request was approved within a day of opening, but #138 to #140
+  waited six more days to merge, until both members agreed that the author
+  merges once the other has approved.
+- **Feature freeze on November 23: held,** because nothing merged at all
+  between November 12 and November 28.
+
+The reason the plan's even split didn't hold is recorded in the risk register
+(risks 3 and 4) and the retrospective.
 
 ## Supporting work not tracked as user stories
 
